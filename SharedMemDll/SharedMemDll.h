@@ -255,6 +255,15 @@ namespace SharedMemDll
 		//     but it holds only while the stage holds its speed
 		unsigned int uTriggerMode;
 
+		// 0 = USE,  arm VISION and wait for it before the first trigger
+		// 1 = SKIP, run the stage on its own - nothing armed, nothing waited
+		//     for. The trigger output still runs, so a scope still sees it.
+		unsigned int uVisionMode;
+
+		// How many round trips to run. One round trip is forward through the
+		// trigger block and back to the start. 0 is taken as 1.
+		unsigned int uCycles;
+
 		// Reserved for a later approach profile.
 		double dAccel;
 		double dDecel;
@@ -297,6 +306,13 @@ namespace SharedMemDll
 		double dRecipePitch;    // mm
 		double dRecipeSpeed;    // mm/s
 		double dRecipePulseUS;  // us
+
+		// Repeat runs. nCycle is the round trip now going, counted from 1, and
+		// is 0 before one starts. nCycleCount and nVisionMode are echoes of the
+		// recipe, like the three above.
+		int    nCycle;
+		int    nCycleCount;
+		int    nVisionMode;
 	};
 
 	// Counter board settings the scan trigger runs with. Mirrors

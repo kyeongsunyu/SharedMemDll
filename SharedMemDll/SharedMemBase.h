@@ -384,6 +384,7 @@ enum SCANTRIGGER_VALIDATE
                                               // speed give is outside 1 Hz .. 500 kHz
 	SCANTRIGGER_VALIDATE_MOVING        = 14,  // the axis is still moving, so the cycle
                                               // cannot take it over
+	SCANTRIGGER_VALIDATE_CYCLES        = 15,  // more repeat runs than the cap allows
 };
 //-------------------------------//
 // How the pulses are generated. The choice is a trade, not a preference:
@@ -404,6 +405,27 @@ enum SCANTRIGGER_MODE
 	SCANTRIGGER_MODE_PERIODIC = 0,   // AxcTriggerSetFunction(ch, 0x03)
 	SCANTRIGGER_MODE_TIMER    = 1,   // AxcTriggerSetFunction(ch, 0x01)
 };
+//-------------------------------//
+// Whether the scan has anything to do with VISION.
+//
+//   USE   the grabber is armed before the move and SEQ waits at the start
+//         position until it says it is ready, so no lines are lost.
+//   SKIP  the stage runs on its own. Nothing is armed and nothing is waited
+//         for. This is how the motion is checked by itself - a stage that
+//         will not repeat is a lot easier to see without a camera in the way.
+//
+// The trigger output still runs in SKIP, so a scope on the trigger pin sees
+// exactly what a real scan would put there.
+enum SCANTRIGGER_VISION
+{
+	SCANTRIGGER_VISION_USE  = 0,
+	SCANTRIGGER_VISION_SKIP = 1,
+};
+//-------------------------------//
+// How many times the stage runs the block. One cycle is one round trip:
+// forward through the trigger block, then back to the start position.
+const unsigned int SCANTRIGGER_CYCLES_MIN = 1;
+const unsigned int SCANTRIGGER_CYCLES_MAX = 999;
 //-------------------------------//
 // Cycle progress, reported in _scantriggerdisplay.nState.
 enum SCANTRIGGER_STATE
@@ -458,10 +480,15 @@ using _scantriggerrecipe = struct
 	double dDecel;               // mm/s^2
 	int    nDirection;           // +1 / -1
 
+	// How the cycle is run. uCycles 0 means once, so a recipe from a build
+	// that does not know about these fields behaves as it always did.
+	unsigned int uVisionMode;    // SCANTRIGGER_VISION
+	unsigned int uCycles;        // round trips, 1 .. SCANTRIGGER_CYCLES_MAX
+
 	// Grows and shrinks with the fields above so the struct keeps its size, and
 	// a build that disagrees about one of them still agrees about the rest.
 	// uTriggerMode came out of here, which is what it was for.
-	unsigned int uReserved[9];
+	unsigned int uReserved[7];
 };
 //-------------------------------//
 // Everything SEQ computes from the recipe. Kept on one side only so the two
@@ -513,6 +540,13 @@ using _scantriggerdisplay = struct
 	double dRecipePitch;         // mm
 	double dRecipeSpeed;         // mm/s
 	double dRecipePulseUS;       // us
+
+	// Repeat runs. nCycle is the round trip now running, counted from 1, and
+	// stays 0 until one starts. nCycleCount is how many the recipe asked for,
+	// and nVisionMode echoes the recipe the same way the three above do.
+	int    nCycle;
+	int    nCycleCount;
+	int    nVisionMode;          // SCANTRIGGER_VISION
 };
 //-------------------------------//
 // Counter board settings the scan trigger runs with. SEQ starts with the

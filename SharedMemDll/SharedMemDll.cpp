@@ -1149,6 +1149,8 @@ bool CSharedMemory::SetScanTriggerRecipe()
 	memcomm->WScanTriggerRecipe.dSpeed     = WScanTriggerRecipe->dSpeed;
 	memcomm->WScanTriggerRecipe.dPulseWidthUS = WScanTriggerRecipe->dPulseWidthUS;
 	memcomm->WScanTriggerRecipe.uTriggerMode  = WScanTriggerRecipe->uTriggerMode;
+	memcomm->WScanTriggerRecipe.uVisionMode   = WScanTriggerRecipe->uVisionMode;
+	memcomm->WScanTriggerRecipe.uCycles       = WScanTriggerRecipe->uCycles;
 	memcomm->WScanTriggerRecipe.dAccel     = WScanTriggerRecipe->dAccel;
 	memcomm->WScanTriggerRecipe.dDecel     = WScanTriggerRecipe->dDecel;
 	memcomm->WScanTriggerRecipe.nDirection = WScanTriggerRecipe->nDirection;
@@ -1184,6 +1186,9 @@ bool CSharedMemory::GetScanTriggerDisplay()
 	RScanTriggerDisplay->dRecipePitch    = memcomm->RScanTriggerDisplay.dRecipePitch;
 	RScanTriggerDisplay->dRecipeSpeed    = memcomm->RScanTriggerDisplay.dRecipeSpeed;
 	RScanTriggerDisplay->dRecipePulseUS  = memcomm->RScanTriggerDisplay.dRecipePulseUS;
+	RScanTriggerDisplay->nCycle          = memcomm->RScanTriggerDisplay.nCycle;
+	RScanTriggerDisplay->nCycleCount     = memcomm->RScanTriggerDisplay.nCycleCount;
+	RScanTriggerDisplay->nVisionMode     = memcomm->RScanTriggerDisplay.nVisionMode;
 
 	return bRet;
 }
